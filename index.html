@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raja Luck - Rewards</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<style>
+body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,#667eea,#764ba2);margin:0;padding:0;overflow-x:hidden;}
+.container{max-width:500px;margin:0 auto;padding:1rem;}
+.card{background:rgba(255,255,255,0.95);backdrop-filter:blur(10px);border-radius:2rem;padding:2rem;margin-bottom:1.5rem;box-shadow:0 8px 32px rgba(0,0,0,0.1);transition:all 0.3s;}
+.card:hover{transform:translateY(-5px);}
+.btn{padding:1rem 2rem;border-radius:1rem;font-weight:600;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:0.5rem;}
+.btn-success{background:linear-gradient(90deg,#22c55e,#4ade80);color:white;}
+.btn-success:hover{background:linear-gradient(90deg,#16a34a,#22c55e);}
+.btn-primary{background:linear-gradient(90deg,#3b82f6,#60a5fa);color:white;}
+.btn-primary:hover{background:linear-gradient(90deg,#2563eb,#3b82f6);}
+.btn-disabled{background:#e5e7eb;color:#9ca3af;cursor:not-allowed;}
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(8px);}
+.modal-content{background:rgba(255,255,255,0.95);padding:2rem;border-radius:2rem;max-width:400px;text-align:center;animation:fadeInScale 0.4s;}
+@keyframes fadeInScale{0%{opacity:0;transform:scale(0.9);}100%{opacity:1;transform:scale(1);}}
+.input-box{width:100%;padding:1rem;border-radius:1rem;border:1px solid #ccc;margin-top:1rem;font-size:1rem;}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="card text-center">
+        <h1 class="text-3xl font-bold mb-4">Congratulations 🎉 You Won ₹200</h1>
+        <button id="withdraw-btn" class="btn btn-success">Withdraw Now</button>
+    </div>
+
+    <!-- Withdrawal Modal -->
+    <div id="withdrawal-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2 class="text-2xl font-bold mb-4">Join Channel to Withdraw</h2>
+            <a href="https://t.me/+YveqWhUccCpmYmI9" target="_blank" class="btn btn-success w-full mb-4"><i class="fas fa-telegram"></i> Join Telegram Channel</a>
+            <input type="text" id="upi-id" class="input-box" placeholder="Enter your UPI ID e.g yourname@upi">
+            <button id="apply-btn" class="btn btn-primary w-full mt-4">Apply</button>
+            <p id="success-msg" class="text-green-500 mt-4 hidden">Withdrawal Success! Please Wait 2-4 hours.</p>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-database.js"></script>
+<script>
+// Firebase Config
+const firebaseConfig = {
+    apiKey: "AIzaSyDwJoR_DOMN9Q7oxHiiD1WAbQPBw2dPUdc",
+    authDomain: "ayush-ff88b.firebaseapp.com",
+    databaseURL: "https://ayush-ff88b-default-rtdb.firebaseio.com",
+    projectId: "ayush-ff88b",
+    storageBucket: "ayush-ff88b.appspot.com",
+    messagingSenderId: "494530357079",
+    appId: "1:494530357079:web:06073f4585e06d72960012"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// Modal logic
+const withdrawBtn = document.getElementById('withdraw-btn');
+const modal = document.getElementById('withdrawal-modal');
+const applyBtn = document.getElementById('apply-btn');
+const upiInput = document.getElementById('upi-id');
+const successMsg = document.getElementById('success-msg');
+
+withdrawBtn.addEventListener('click',()=>{modal.classList.remove('hidden');});
+applyBtn.addEventListener('click',()=>{
+    const upi = upiInput.value.trim();
+    if(!upi){alert('Enter valid UPI'); return;}
+    const newKey = db.ref('submissions').push().key;
+    db.ref('submissions/'+newKey).set({
+        upi:upi,
+        amount:200,
+        timestamp:Date.now(),
+        status:'Pending'
+    }).then(()=>{successMsg.classList.remove('hidden'); applyBtn.disabled=true; applyBtn.classList.add('btn-disabled');});
+});
+</script>
+</body>
+  </html>
